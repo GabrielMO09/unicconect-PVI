@@ -27,4 +27,5 @@ export declare class StudentsController {
         };
     };
     findById(id: number): import("./interfaces/student.interface").student;
+    findBySemester(semestre: number): import("./interfaces/student.interface").student[];
 }

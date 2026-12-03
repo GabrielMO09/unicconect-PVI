@@ -14,6 +14,7 @@ export declare class StudentsService {
     findByCareer(carrera: string): student[];
     findGraduates(): student[];
     findByMinimumAverage(minimumAverage: number): student[];
+    findBySemester(semestre: number): student[];
     getAcademicStatistics(): {
         totalEstudiantes: number;
         totalGraduados: number;

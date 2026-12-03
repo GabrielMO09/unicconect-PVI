@@ -42,7 +42,20 @@ export class StudentsService {
             valido: student.estado === 'ACTIVO',
         };
     }
-
+// Buscar estudiantes por semestre
+findBySemester(semestre: number): student[] {
+    return this.students.filter(
+        (item) => item.semestre === semestre
+    );
+    }
+// Buscar estudiantes por carrera
+findByCareer(carrera: string): student[] {
+        const normalizedCareer = carrera.trim().toLowerCase();
+        return this.students.filter(
+            (item) => item.carrera.toLowerCase() === normalizedCareer,
+        );
+    }
+// Listar estudiantes Graduados
     findGraduatedById(id: number): student {
         const foundStudent = this.findById(id);
         if (foundStudent.estado !== 'GRADUADO') {
@@ -50,23 +63,15 @@ export class StudentsService {
         }
         return foundStudent;
     }
-
-    findByCareer(carrera: string): student[] {
-        const normalizedCareer = carrera.trim().toLowerCase();
-        return this.students.filter(
-            (item) => item.carrera.toLowerCase() === normalizedCareer,
-        );
-    }
-
     findGraduates(): student[] {
         return this.students.filter((item) => item.estado === 'GRADUADO');
     }
-
-    findByMinimumAverage(minimumAverage: number): student[] {
+// Consultar estudiantes con promedio igual o superior al solicitado
+ findByMinimumAverage(minimumAverage: number): student[] {
         return this.students.filter((item) => item.promedio >= minimumAverage);
     }
-
-    getAcademicStatistics() {
+// Generar estadistica academica
+getAcademicStatistics() {
         const careerStatistics = this.students.reduce<
             Record<string, { totalEstudiantes: number; sumaPromedios: number }>
         >((statistics, item) => {
@@ -114,4 +119,14 @@ export class StudentsService {
             ),
         };
     }
+    
+
+    
+
+    
+
+   
+    
+
+    
 }

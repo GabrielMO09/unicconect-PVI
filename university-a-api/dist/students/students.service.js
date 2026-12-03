@@ -55,6 +55,9 @@ let StudentsService = class StudentsService {
     findByMinimumAverage(minimumAverage) {
         return this.students.filter((item) => item.promedio >= minimumAverage);
     }
+    findBySemester(semestre) {
+        return this.students.filter((item) => item.semestre === semestre);
+    }
     getAcademicStatistics() {
         const careerStatistics = this.students.reduce((statistics, item) => {
             const career = statistics[item.carrera] ?? {

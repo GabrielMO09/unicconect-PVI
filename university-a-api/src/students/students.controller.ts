@@ -35,27 +35,37 @@ export class StudentsController {
             @Param('id', ParseIntPipe) id: number) {
             return this.studentsService.findGraduatedById(id);
         }
+        @Get(':id')
+        findById(
+            @Param('id', ParseIntPipe) id: number) {
+            return this.studentsService.findById(id);
+        }
+//Buscar estudiantes por semestre
+        @Get('Semestre/:semestre')
+        findBySemester(
+            @Param('semestre', ParseIntPipe) semestre: number) {
+            return this.studentsService.findBySemester(semestre);
+        }
+//Buscar estudiantes por carrera
         @Get('Carrera/:carrera')
         findByCareer(
             @Param('carrera') carrera: string) {
             return this.studentsService.findByCareer(carrera);
         }
+// Listar estudiantes Graduados
         @Get('Graduados')
         findGraduates() {
             return this.studentsService.findGraduates();
         }
+// Consultar estudiantes con promedio igual o superior al solicitado
         @Get('Promedio/:minimo')
         findByMinimumAverage(
             @Param('minimo', ParseFloatPipe) minimumAverage: number) {
             return this.studentsService.findByMinimumAverage(minimumAverage);
         }
+// Generar estadistica academica
         @Get('Estadisticas')
         getAcademicStatistics() {
             return this.studentsService.getAcademicStatistics();
-        }
-        @Get(':id')
-        findById(
-            @Param('id', ParseIntPipe) id: number) {
-            return this.studentsService.findById(id);
         }
 }
