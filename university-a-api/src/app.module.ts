@@ -1,10 +1,6 @@
 import { Module } from '@nestjs/common';
-import {
-  ConfigModule,
-  ConfigService,
-} from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -15,35 +11,32 @@ import { StudentsModule } from './students/students.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
 
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-
-        host: config.getOrThrow <string>('DB_HOST'),
-
-        port: Number(
-          config.getOrThrow<string>('DB_PORT'),
-        ),
-        username: config.getOrThrow<string>('DB_USERNAME',),
-
+        host: config.getOrThrow<string>('DB_HOST'),
+        port: Number(config.getOrThrow<string>('DB_PORT')),
+        username: config.getOrThrow<string>('DB_USERNAME'),
         password: config.getOrThrow<string>('DB_PASSWORD'),
+        database: config.getOrThrow<string>('DB_DATABASE'),
 
-        database: config.getOrThrow<string>('DB_DATABASE',),
+       autoLoadEntities: true,
 
-        autoLoadEntities: true,
-        sychronize:
-          config.get<string>('DB_SYCHRONIZE') === 'true',
+        synchronize:
+          config.get<string>('DB_SYNCHRONIZE') === 'true',
       }),
     }),
-StudentsModule
+
+    StudentsModule,
   ],
-controllers: [AppController],
+
+  controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
-
+export class AppModule {}
 
 //Crear la entidad STUDENT
 //STUDENTS.Entity.TS

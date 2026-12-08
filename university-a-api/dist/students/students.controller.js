@@ -35,6 +35,9 @@ let StudentsController = class StudentsController {
     findGraduatedById(id) {
         return this.studentsService.findGraduatedById(id);
     }
+    findBySemester(semestre) {
+        return this.studentsService.findBySemester(semestre);
+    }
     findByCareer(carrera) {
         return this.studentsService.findByCareer(carrera);
     }
@@ -49,9 +52,6 @@ let StudentsController = class StudentsController {
     }
     findById(id) {
         return this.studentsService.findById(id);
-    }
-    findBySemester(semestre) {
-        return this.studentsService.findBySemester(semestre);
     }
 };
 exports.StudentsController = StudentsController;
@@ -89,6 +89,13 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], StudentsController.prototype, "findGraduatedById", null);
 __decorate([
+    (0, common_1.Get)('Semestre/:semestre'),
+    __param(0, (0, common_1.Param)('semestre', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], StudentsController.prototype, "findBySemester", null);
+__decorate([
     (0, common_1.Get)('Carrera/:carrera'),
     __param(0, (0, common_1.Param)('carrera')),
     __metadata("design:type", Function),
@@ -121,13 +128,6 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", void 0)
 ], StudentsController.prototype, "findById", null);
-__decorate([
-    (0, common_1.Get)('Semestre/:semestre'),
-    __param(0, (0, common_1.Param)('semestre', common_1.ParseIntPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", void 0)
-], StudentsController.prototype, "findBySemester", null);
 exports.StudentsController = StudentsController = __decorate([
     (0, common_1.Controller)('students'),
     __metadata("design:paramtypes", [students_service_1.StudentsService])

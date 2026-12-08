@@ -5,32 +5,43 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.StudentsService = void 0;
 const common_1 = require("@nestjs/common");
-const students_data_1 = require("./data/students.data");
+const typeorm_1 = require("@nestjs/typeorm");
+const typeorm_2 = require("typeorm");
+const students_entity_1 = require("./entities/students.entity");
 let StudentsService = class StudentsService {
-    students = students_data_1.STUDENTS;
-    findAll() {
-        return this.students;
+    repository;
+    constructor(repository) {
+        this.repository = repository;
     }
-    findById(id) {
-        const student = this.students.find((item) => item.id === id);
+    findAll() {
+        return this.repository.find();
+    }
+    async findById(id) {
+        const student = await this.repository.findOneBy({ id });
         if (!student) {
             throw new common_1.NotFoundException(`Estudiante con id ${id} no encontrado`);
         }
         return student;
     }
     findByDocumento(documento) {
-        return this.students.filter((item) => item.documento === documento);
+        return this.repository.findBy({ documento });
     }
     FindActive() {
-        return this.students.filter((item) => item.estado === 'ACTIVO');
+        return this.repository.findBy({ estado: 'ACTIVO' });
     }
-    validateEnrollment(matricula) {
-        const student = this.students.find((item) => item.matricula === matricula);
+    async validateEnrollment(matricula) {
+        const student = await this.repository.findOneBy({ matricula });
         if (!student) {
-            throw new common_1.NotFoundException(`Estudiante con matricula ${matricula} no encontrado`);
+            throw new common_1.NotFoundException('Matricula no existe');
         }
         return {
             matricula: student.matricula,
@@ -38,63 +49,72 @@ let StudentsService = class StudentsService {
             valido: student.estado === 'ACTIVO',
         };
     }
-    findGraduatedById(id) {
-        const foundStudent = this.findById(id);
-        if (foundStudent.estado !== 'GRADUADO') {
-            throw new common_1.NotFoundException(`Estudiante con id ${id} no es graduado`);
-        }
-        return foundStudent;
+    findBySemester(semestre) {
+        return this.repository.findBy({ semestre });
     }
     findByCareer(carrera) {
-        const normalizedCareer = carrera.trim().toLowerCase();
-        return this.students.filter((item) => item.carrera.toLowerCase() === normalizedCareer);
+        return this.repository.findBy({
+            carrera: (0, typeorm_2.ILike)(carrera.trim())
+        });
+    }
+    async findGraduatedById(id) {
+        const student = await this.findById(id);
+        if (student.estado !== 'GRADUADO') {
+            throw new common_1.NotFoundException(`Estudiante con id ${id} no es graduado`);
+        }
+        return student;
     }
     findGraduates() {
-        return this.students.filter((item) => item.estado === 'GRADUADO');
+        return this.repository.findBy({
+            estado: 'GRADUADO'
+        });
     }
     findByMinimumAverage(minimumAverage) {
-        return this.students.filter((item) => item.promedio >= minimumAverage);
+        return this.repository.findBy({
+            promedio: (0, typeorm_2.MoreThanOrEqual)(minimumAverage)
+        });
     }
-    findBySemester(semestre) {
-        return this.students.filter((item) => item.semestre === semestre);
-    }
-    getAcademicStatistics() {
-        const careerStatistics = this.students.reduce((statistics, item) => {
-            const career = statistics[item.carrera] ?? {
-                totalEstudiantes: 0,
-                sumaPromedios: 0,
-            };
-            career.totalEstudiantes += 1;
-            career.sumaPromedios += item.promedio;
-            statistics[item.carrera] = career;
-            return statistics;
-        }, {});
-        const estudiantesPorEstado = this.students.reduce((statistics, item) => {
-            statistics[item.estado] = (statistics[item.estado] ?? 0) + 1;
-            return statistics;
-        }, {});
-        const promedioGeneral = this.students.length
-            ? this.students.reduce((total, item) => total + item.promedio, 0) /
-                this.students.length
-            : 0;
+    async getAcademicStatistics() {
+        const totalEstudiantes = await this.repository.count();
+        const totalGraduados = await this.repository.countBy({
+            estado: 'GRADUADO'
+        });
+        const promedioGeneral = await this.repository.average('promedio');
+        const estados = await this.repository
+            .createQueryBuilder('student')
+            .select('student.estado', 'estado')
+            .addSelect('COUNT(*)', 'total')
+            .groupBy('student.estado')
+            .getRawMany();
+        const carreras = await this.repository
+            .createQueryBuilder('student')
+            .select('student.carrera', 'carrera')
+            .addSelect('COUNT(*)', 'totalEstudiantes')
+            .addSelect('AVG(student.promedio)', 'promedioGeneral')
+            .groupBy('student.carrera')
+            .getRawMany();
         return {
-            totalEstudiantes: this.students.length,
-            totalGraduados: estudiantesPorEstado.GRADUADO ?? 0,
-            promedioGeneral: Number(promedioGeneral.toFixed(2)),
-            estudiantesPorEstado,
-            estudiantesPorCarrera: Object.fromEntries(Object.entries(careerStatistics).map(([carrera, statistics]) => [
-                carrera,
-                {
-                    totalEstudiantes: statistics.totalEstudiantes,
-                    promedioGeneral: Number((statistics.sumaPromedios /
-                        statistics.totalEstudiantes).toFixed(2)),
-                },
+            totalEstudiantes,
+            totalGraduados,
+            promedioGeneral: Number((promedioGeneral ?? 0).toFixed(2)),
+            estudiantesPorEstado: Object.fromEntries(estados.map(item => [
+                item.estado,
+                Number(item.total)
             ])),
+            estudiantesPorCarrera: Object.fromEntries(carreras.map(item => [
+                item.carrera,
+                {
+                    totalEstudiantes: Number(item.totalEstudiantes),
+                    promedioGeneral: Number(Number(item.promedioGeneral).toFixed(2))
+                }
+            ]))
         };
     }
 };
 exports.StudentsService = StudentsService;
 exports.StudentsService = StudentsService = __decorate([
-    (0, common_1.Injectable)()
+    (0, common_1.Injectable)(),
+    __param(0, (0, typeorm_1.InjectRepository)(students_entity_1.StudentEntity)),
+    __metadata("design:paramtypes", [typeorm_2.Repository])
 ], StudentsService);
 //# sourceMappingURL=students.service.js.map
