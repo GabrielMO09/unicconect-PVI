@@ -1,25 +1,36 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike, MoreThanOrEqual } from 'typeorm';
 
+import { STUDENTS_REPOSITORY } from './repository/student.repository.interface';
+import type { StudentsRepository } from './repository/student.repository.interface';   
 import { StudentEntity } from './entities/students.entity';
+import type { student } from './interfaces/student.interface';
 
 @Injectable()
-export class StudentsService {
+// export class StudentsService {
 
+//     constructor(
+//         @InjectRepository(StudentEntity)
+//         private readonly repository: Repository<StudentEntity>
+//     ) {}
+
+export class StudentsService {
     constructor(
-        @InjectRepository(StudentEntity)
-        private readonly repository: Repository<StudentEntity>
+        @Inject(STUDENTS_REPOSITORY)
+        private readonly repository: StudentsRepository,
     ) {}
 
     // Listar todos los estudiantes
-    findAll(): Promise<StudentEntity[]> {
-        return this.repository.find();
+    findAll() {
+        return this.repository.findAll();
     }
 
     // Buscar estudiante por ID
-    async findById(id: number): Promise<StudentEntity> {
-        const student = await this.repository.findOneBy({ id });
+    async findById(id: number): Promise<student> {
+
+        const student = await this.repository.findById(id);
 
         if (!student) {
             throw new NotFoundException(
@@ -30,45 +41,49 @@ export class StudentsService {
         return student;
     }
 
-    // Buscar estudiantes por documento
+    // Buscar estudiante por documento
     findByDocumento(documento: string) {
-        return this.repository.findBy({ documento });
+        return this.repository.findByDocumento(documento);
     }
 
     // Listar estudiantes activos
     FindActive() {
-        return this.repository.findBy({ estado: 'ACTIVO' });
+        return this.repository.FindActive();
     }
 
-    // Validar matricula
+    // Validar matrícula
     async validateEnrollment(matricula: string) {
-        const student = await this.repository.findOneBy({ matricula });
+
+        const student = await this.repository.findByEnrollment(
+            matricula
+        );
 
         if (!student) {
-            throw new NotFoundException('Matricula no existe');
+            throw new NotFoundException(
+                'Matricula no existe'
+            );
         }
 
         return {
             matricula: student.matricula,
             estado: student.estado,
-            valido: student.estado === 'ACTIVO',
+            valido: student.estado === 'ACTIVO'
         };
     }
 
     // Buscar estudiantes por semestre
     findBySemester(semestre: number) {
-        return this.repository.findBy({ semestre });
+        return this.repository.findBySemester(semestre);
     }
 
     // Buscar estudiantes por carrera
     findByCareer(carrera: string) {
-        return this.repository.findBy({
-            carrera: ILike(carrera.trim())
-        });
+        return this.repository.findByCareer(carrera);
     }
 
     // Buscar estudiante graduado por ID
     async findGraduatedById(id: number) {
+
         const student = await this.findById(id);
 
         if (student.estado !== 'GRADUADO') {
@@ -82,74 +97,22 @@ export class StudentsService {
 
     // Listar estudiantes graduados
     findGraduates() {
-        return this.repository.findBy({
-            estado: 'GRADUADO'
-        });
+        return this.repository.findGraduates();
     }
 
     // Buscar estudiantes por promedio mínimo
     findByMinimumAverage(minimumAverage: number) {
-        return this.repository.findBy({
-            promedio: MoreThanOrEqual(minimumAverage)
-        });
-    }
-
-    // Generar estadsticas académicas
-    async getAcademicStatistics() {
-
-        const totalEstudiantes = await this.repository.count();
-
-        const totalGraduados = await this.repository.countBy({
-            estado: 'GRADUADO'
-        });
-
-        const promedioGeneral = await this.repository.average(
-            'promedio'
+        return this.repository.findByMinimumAverage(
+            minimumAverage
         );
-
-        const estados = await this.repository
-            .createQueryBuilder('student')
-            .select('student.estado', 'estado')
-            .addSelect('COUNT(*)', 'total')
-            .groupBy('student.estado')
-            .getRawMany();
-
-        const carreras = await this.repository
-            .createQueryBuilder('student')
-            .select('student.carrera', 'carrera')
-            .addSelect('COUNT(*)', 'totalEstudiantes')
-            .addSelect('AVG(student.promedio)', 'promedioGeneral')
-            .groupBy('student.carrera')
-            .getRawMany();
-
-        return {
-            totalEstudiantes,
-            totalGraduados,
-            promedioGeneral: Number(
-                (promedioGeneral ?? 0).toFixed(2)
-            ),
-
-            estudiantesPorEstado: Object.fromEntries(
-                estados.map(item => [
-                    item.estado,
-                    Number(item.total)
-                ])
-            ),
-
-            estudiantesPorCarrera: Object.fromEntries(
-                carreras.map(item => [
-                    item.carrera,
-                    {
-                        totalEstudiantes: Number(item.totalEstudiantes),
-                        promedioGeneral: Number(
-                            Number(item.promedioGeneral).toFixed(2)
-                        )
-                    }
-                ])
-            )
-        };
     }
-}
+
+    // Generar estadísticas académicas
+    getAcademicStatistics() {
+        return this.repository.getAcademicStatistics();
+    }
+    }
+
 
 
 
