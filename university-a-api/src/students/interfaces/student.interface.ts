@@ -6,8 +6,8 @@ export interface student {
     carrera:string;
     semestre:number;
     promedio:number;
-    documento:string;
     email:string;
+    documento:string;
     estado: 'ACTIVO'|'INACTIVO'|'GRADUADO'
 }
 

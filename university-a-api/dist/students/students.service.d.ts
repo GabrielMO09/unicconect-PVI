@@ -1,27 +1,27 @@
-import { Repository } from 'typeorm';
-import { StudentEntity } from './entities/students.entity';
+import type { StudentsRepository } from './repository/student.repository.interface';
+import type { student } from './interfaces/student.interface';
 export declare class StudentsService {
     private readonly repository;
-    constructor(repository: Repository<StudentEntity>);
-    findAll(): Promise<StudentEntity[]>;
-    findById(id: number): Promise<StudentEntity>;
-    findByDocumento(documento: string): Promise<StudentEntity[]>;
-    FindActive(): Promise<StudentEntity[]>;
+    constructor(repository: StudentsRepository);
+    findAll(): Promise<student[]>;
+    findById(id: number): Promise<student>;
+    findByDocumento(documento: string): Promise<student | null>;
+    FindActive(): Promise<student[]>;
     validateEnrollment(matricula: string): Promise<{
         matricula: string;
         estado: "ACTIVO" | "INACTIVO" | "GRADUADO";
         valido: boolean;
     }>;
-    findBySemester(semestre: number): Promise<StudentEntity[]>;
-    findByCareer(carrera: string): Promise<StudentEntity[]>;
-    findGraduatedById(id: number): Promise<StudentEntity>;
-    findGraduates(): Promise<StudentEntity[]>;
-    findByMinimumAverage(minimumAverage: number): Promise<StudentEntity[]>;
+    findBySemester(semestre: number): Promise<student[]>;
+    findByCareer(carrera: string): Promise<student[]>;
+    findGraduatedById(id: number): Promise<student>;
+    findGraduates(): Promise<student[]>;
+    findByMinimumAverage(minimumAverage: number): Promise<student[]>;
     getAcademicStatistics(): Promise<{
-        totalEstudiantes: number;
-        totalGraduados: number;
-        promedioGeneral: number;
-        estudiantesPorEstado: any;
-        estudiantesPorCarrera: any;
+        totalStudents: number;
+        activeStudents: number;
+        inactiveStudents: number;
+        graduatedStudents: number;
+        averageGrade: number;
     }>;
 }

@@ -2,25 +2,25 @@ import { StudentsService } from './students.service';
 export declare class StudentsController {
     private readonly studentsService;
     constructor(studentsService: StudentsService);
-    findAll(): Promise<import("./entities/students.entity").StudentEntity[]>;
-    FindActive(): Promise<import("./entities/students.entity").StudentEntity[]>;
-    findByDocumento(documento: string): Promise<import("./entities/students.entity").StudentEntity[]>;
+    findAll(): Promise<import("./interfaces/student.interface").student[]>;
+    FindActive(): Promise<import("./interfaces/student.interface").student[]>;
+    findByDocumento(documento: string): Promise<import("./interfaces/student.interface").student | null>;
     validateEnrollment(matricula: string): Promise<{
         matricula: string;
         estado: "ACTIVO" | "INACTIVO" | "GRADUADO";
         valido: boolean;
     }>;
-    findGraduatedById(id: number): Promise<import("./entities/students.entity").StudentEntity>;
-    findBySemester(semestre: number): Promise<import("./entities/students.entity").StudentEntity[]>;
-    findByCareer(carrera: string): Promise<import("./entities/students.entity").StudentEntity[]>;
-    findGraduates(): Promise<import("./entities/students.entity").StudentEntity[]>;
-    findByMinimumAverage(minimumAverage: number): Promise<import("./entities/students.entity").StudentEntity[]>;
+    findGraduatedById(id: number): Promise<import("./interfaces/student.interface").student>;
+    findBySemester(semestre: number): Promise<import("./interfaces/student.interface").student[]>;
+    findByCareer(carrera: string): Promise<import("./interfaces/student.interface").student[]>;
+    findGraduates(): Promise<import("./interfaces/student.interface").student[]>;
+    findByMinimumAverage(minimumAverage: number): Promise<import("./interfaces/student.interface").student[]>;
     getAcademicStatistics(): Promise<{
-        totalEstudiantes: number;
-        totalGraduados: number;
-        promedioGeneral: number;
-        estudiantesPorEstado: any;
-        estudiantesPorCarrera: any;
+        totalStudents: number;
+        activeStudents: number;
+        inactiveStudents: number;
+        graduatedStudents: number;
+        averageGrade: number;
     }>;
-    findById(id: number): Promise<import("./entities/students.entity").StudentEntity>;
+    findById(id: number): Promise<import("./interfaces/student.interface").student>;
 }
