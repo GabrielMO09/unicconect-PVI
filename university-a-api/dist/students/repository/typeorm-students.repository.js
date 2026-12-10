@@ -22,6 +22,20 @@ let TypeOrmStudentRepository = class TypeOrmStudentRepository {
     constructor(repository) {
         this.repository = repository;
     }
+    findByEmail(email) {
+        return this.repository.findOneBy({ email });
+    }
+    create(data) {
+        return this.repository.save(this.repository.create(data));
+    }
+    async update(id, data) {
+        const student = await this.repository.findOneBy({ id });
+        return student ? this.repository.save(this.repository.merge(student, data)) : null;
+    }
+    async delete(id) {
+        const result = await this.repository.delete(id);
+        return !!result.affected;
+    }
     findAll() {
         return this.repository.find();
     }

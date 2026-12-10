@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 
 import { StudentEntity } from '../entities/students.entity';
 import { StudentsRepository } from './student.repository.interface';
+import type { CreateStudentDto } from '../dto/create-student.dto';
+import type { UpdateStudentDto } from '../dto/update-student.dto';
 
 @Injectable()
 export class TypeOrmStudentRepository implements StudentsRepository {
@@ -11,6 +13,20 @@ export class TypeOrmStudentRepository implements StudentsRepository {
         @InjectRepository(StudentEntity)
         private readonly repository: Repository<StudentEntity>
     ) {} 
+    findByEmail(email: string): Promise<StudentEntity | null> {
+        return this.repository.findOneBy({ email });
+    }
+    create(data: CreateStudentDto): Promise<StudentEntity> {
+        return this.repository.save(this.repository.create(data));
+    }
+    async update(id: number, data: UpdateStudentDto): Promise<StudentEntity | null> {
+        const student = await this.repository.findOneBy({ id });
+        return student ? this.repository.save(this.repository.merge(student, data)) : null;
+    }
+    async delete(id: number): Promise<boolean> {
+        const result = await this.repository.delete(id);
+        return !!result.affected;
+    }
     findAll(): Promise<StudentEntity[]> {
         return this.repository.find();
     }

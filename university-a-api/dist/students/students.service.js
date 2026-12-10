@@ -20,6 +20,38 @@ let StudentsService = class StudentsService {
     constructor(repository) {
         this.repository = repository;
     }
+    async create(data) {
+        await this.assertUnique(data);
+        return this.repository.create(data);
+    }
+    async update(id, data) {
+        await this.findById(id);
+        const changes = Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined));
+        await this.assertUnique(changes, id);
+        const updated = await this.repository.update(id, changes);
+        if (!updated) {
+            throw new common_1.NotFoundException(`Estudiante con id ${id} no encontrado`);
+        }
+        return updated;
+    }
+    async delete(id) {
+        if (!(await this.repository.delete(id))) {
+            throw new common_1.NotFoundException(`Estudiante con id ${id} no encontrado`);
+        }
+    }
+    async assertUnique(data, ownId) {
+        const found = await Promise.all([
+            data.matricula ? this.repository.findByEnrollment(data.matricula) : null,
+            data.documento ? this.repository.findByDocumento(data.documento) : null,
+            data.email ? this.repository.findByEmail(data.email) : null,
+        ]);
+        const errors = ['matricula', 'documento', 'email']
+            .filter((_, index) => found[index] && found[index].id !== ownId)
+            .map((field) => `El campo ${field} ya está registrado`);
+        if (errors.length) {
+            throw new common_1.BadRequestException(errors);
+        }
+    }
     findAll() {
         return this.repository.findAll();
     }

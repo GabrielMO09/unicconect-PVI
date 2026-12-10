@@ -5,5 +5,7 @@ export class UpdateStudentDto extends PartialType(
     OmitType(CreateStudentDto, [
         'matricula',
         'documento'
-    ] as const)
+    ] as const),
+    // Un null explícito se rechaza: las columnas no lo admiten.
+    { skipNullProperties: false }
 ) {}

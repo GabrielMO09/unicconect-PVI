@@ -29,7 +29,7 @@ export class CreateStudentDto {
 
     @IsString()
     @IsNotEmpty()
-    @MaxLength(150)
+    @MaxLength(100)
     carrera: string;
 
     @IsInt()
@@ -49,7 +49,7 @@ export class CreateStudentDto {
 
     @IsString()
     @IsNotEmpty()
-    @MaxLength(30)
+    @MaxLength(20)
     documento: string;
 
     @IsString()

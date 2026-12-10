@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike, MoreThanOrEqual } from 'typeorm';
@@ -7,6 +7,8 @@ import { STUDENTS_REPOSITORY } from './repository/student.repository.interface';
 import type { StudentsRepository } from './repository/student.repository.interface';   
 import { StudentEntity } from './entities/students.entity';
 import type { student } from './interfaces/student.interface';
+import type { CreateStudentDto } from './dto/create-student.dto';
+import type { UpdateStudentDto } from './dto/update-student.dto';
 
 @Injectable()
 // export class StudentsService {
@@ -21,6 +23,58 @@ export class StudentsService {
         @Inject(STUDENTS_REPOSITORY)
         private readonly repository: StudentsRepository,
     ) {}
+
+    // Registrar un estudiante
+    async create(data: CreateStudentDto): Promise<student> {
+        await this.assertUnique(data);
+        return this.repository.create(data);
+    }
+
+    // Actualizar un estudiante
+    async update(id: number, data: UpdateStudentDto): Promise<student> {
+        await this.findById(id);
+
+        // Los campos no enviados llegan como undefined: no deben sobrescribir nada.
+        const changes: UpdateStudentDto = Object.fromEntries(
+            Object.entries(data).filter(([, value]) => value !== undefined),
+        );
+        await this.assertUnique(changes, id);
+
+        const updated = await this.repository.update(id, changes);
+
+        if (!updated) {
+            throw new NotFoundException(`Estudiante con id ${id} no encontrado`);
+        }
+
+        return updated;
+    }
+
+    // Eliminar un estudiante
+    async delete(id: number): Promise<void> {
+        if (!(await this.repository.delete(id))) {
+            throw new NotFoundException(`Estudiante con id ${id} no encontrado`);
+        }
+    }
+
+    // Matrícula, documento y email no se pueden repetir
+    private async assertUnique(
+        data: { matricula?: string; documento?: string; email?: string },
+        ownId?: number,
+    ) {
+        const found = await Promise.all([
+            data.matricula ? this.repository.findByEnrollment(data.matricula) : null,
+            data.documento ? this.repository.findByDocumento(data.documento) : null,
+            data.email ? this.repository.findByEmail(data.email) : null,
+        ]);
+
+        const errors = ['matricula', 'documento', 'email']
+            .filter((_, index) => found[index] && found[index]!.id !== ownId)
+            .map((field) => `El campo ${field} ya está registrado`);
+
+        if (errors.length) {
+            throw new BadRequestException(errors);
+        }
+    }
 
     // Listar todos los estudiantes
     findAll() {

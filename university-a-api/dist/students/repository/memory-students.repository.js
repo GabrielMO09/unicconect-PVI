@@ -11,6 +11,26 @@ const common_1 = require("@nestjs/common");
 const students_data_1 = require("../data/students.data");
 let MemoryStudentRepository = class MemoryStudentRepository {
     students = students_data_1.STUDENTS;
+    async findByEmail(email) {
+        return this.students.find(student => student.email === email) || null;
+    }
+    async create(data) {
+        const id = Math.max(0, ...this.students.map(student => student.id)) + 1;
+        const created = { id, ...data };
+        this.students.push(created);
+        return created;
+    }
+    async update(id, data) {
+        const student = this.students.find(student => student.id === id);
+        return student ? Object.assign(student, data) : null;
+    }
+    async delete(id) {
+        const index = this.students.findIndex(student => student.id === id);
+        if (index === -1)
+            return false;
+        this.students.splice(index, 1);
+        return true;
+    }
     async findAll() {
         return this.students;
     }

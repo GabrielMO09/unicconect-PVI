@@ -13,6 +13,7 @@ const students_controller_1 = require("./students.controller");
 const students_service_1 = require("./students.service");
 const students_entity_1 = require("./entities/students.entity");
 const typeorm_students_repository_1 = require("./repository/typeorm-students.repository");
+const student_repository_interface_1 = require("./repository/student.repository.interface");
 let StudentsModule = class StudentsModule {
 };
 exports.StudentsModule = StudentsModule;
@@ -24,7 +25,7 @@ exports.StudentsModule = StudentsModule = __decorate([
         controllers: [students_controller_1.StudentsController],
         providers: [students_service_1.StudentsService,
             {
-                provide: 'STUDENTS_REPOSITORY',
+                provide: student_repository_interface_1.STUDENTS_REPOSITORY,
                 useClass: typeorm_students_repository_1.TypeOrmStudentRepository
             },
         ],

@@ -1,8 +1,14 @@
 import type { StudentsRepository } from './repository/student.repository.interface';
 import type { student } from './interfaces/student.interface';
+import type { CreateStudentDto } from './dto/create-student.dto';
+import type { UpdateStudentDto } from './dto/update-student.dto';
 export declare class StudentsService {
     private readonly repository;
     constructor(repository: StudentsRepository);
+    create(data: CreateStudentDto): Promise<student>;
+    update(id: number, data: UpdateStudentDto): Promise<student>;
+    delete(id: number): Promise<void>;
+    private assertUnique;
     findAll(): Promise<student[]>;
     findById(id: number): Promise<student>;
     findByDocumento(documento: string): Promise<student | null>;

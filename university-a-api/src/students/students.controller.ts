@@ -1,12 +1,19 @@
 import {
+    Body,
     Controller,
+    Delete,
     Get,
+    HttpCode,
+    Patch,
+    Post,
     Param,
     ParseFloatPipe,
     ParseIntPipe
 } from '@nestjs/common';
 
 import { StudentsService } from './students.service';
+import { CreateStudentDto } from './dto/create-student.dto';
+import { UpdateStudentDto } from './dto/update-student.dto';
 
 @Controller('students')
 export class StudentsController {
@@ -14,6 +21,28 @@ export class StudentsController {
     constructor(
         private readonly studentsService: StudentsService
     ) {}
+
+    // Registrar un estudiante
+    @Post()
+    create(@Body() data: CreateStudentDto) {
+        return this.studentsService.create(data);
+    }
+
+    // Actualizar un estudiante
+    @Patch(':id')
+    update(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() data: UpdateStudentDto
+    ) {
+        return this.studentsService.update(id, data);
+    }
+
+    // Eliminar un estudiante
+    @Delete(':id')
+    @HttpCode(204)
+    delete(@Param('id', ParseIntPipe) id: number) {
+        return this.studentsService.delete(id);
+    }
 
     @Get()
     findAll() {

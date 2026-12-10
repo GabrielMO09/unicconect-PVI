@@ -15,10 +15,21 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.StudentsController = void 0;
 const common_1 = require("@nestjs/common");
 const students_service_1 = require("./students.service");
+const create_student_dto_1 = require("./dto/create-student.dto");
+const update_student_dto_1 = require("./dto/update-student.dto");
 let StudentsController = class StudentsController {
     studentsService;
     constructor(studentsService) {
         this.studentsService = studentsService;
+    }
+    create(data) {
+        return this.studentsService.create(data);
+    }
+    update(id, data) {
+        return this.studentsService.update(id, data);
+    }
+    delete(id) {
+        return this.studentsService.delete(id);
     }
     findAll() {
         return this.studentsService.findAll();
@@ -55,6 +66,29 @@ let StudentsController = class StudentsController {
     }
 };
 exports.StudentsController = StudentsController;
+__decorate([
+    (0, common_1.Post)(),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_student_dto_1.CreateStudentDto]),
+    __metadata("design:returntype", void 0)
+], StudentsController.prototype, "create", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, update_student_dto_1.UpdateStudentDto]),
+    __metadata("design:returntype", void 0)
+], StudentsController.prototype, "update", null);
+__decorate([
+    (0, common_1.Delete)(':id'),
+    (0, common_1.HttpCode)(204),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], StudentsController.prototype, "delete", null);
 __decorate([
     (0, common_1.Get)(),
     __metadata("design:type", Function),

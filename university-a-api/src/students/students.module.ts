@@ -5,6 +5,7 @@ import { StudentsController } from './students.controller';
 import { StudentsService } from './students.service';
 import { StudentEntity } from './entities/students.entity';
 import { TypeOrmStudentRepository } from './repository/typeorm-students.repository';
+import { STUDENTS_REPOSITORY } from './repository/student.repository.interface';
 
 @Module({
     imports: [
@@ -14,7 +15,7 @@ import { TypeOrmStudentRepository } from './repository/typeorm-students.reposito
     providers: [StudentsService,
 
         {
-            provide: 'STUDENTS_REPOSITORY',
+            provide: STUDENTS_REPOSITORY,
             useClass: TypeOrmStudentRepository
         },
 

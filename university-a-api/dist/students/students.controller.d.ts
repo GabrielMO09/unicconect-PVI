@@ -1,7 +1,12 @@
 import { StudentsService } from './students.service';
+import { CreateStudentDto } from './dto/create-student.dto';
+import { UpdateStudentDto } from './dto/update-student.dto';
 export declare class StudentsController {
     private readonly studentsService;
     constructor(studentsService: StudentsService);
+    create(data: CreateStudentDto): Promise<import("./interfaces/student.interface").student>;
+    update(id: number, data: UpdateStudentDto): Promise<import("./interfaces/student.interface").student>;
+    delete(id: number): Promise<void>;
     findAll(): Promise<import("./interfaces/student.interface").student[]>;
     FindActive(): Promise<import("./interfaces/student.interface").student[]>;
     findByDocumento(documento: string): Promise<import("./interfaces/student.interface").student | null>;
