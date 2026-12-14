@@ -1,6 +1,10 @@
-@'
 .env
 **/node_modules/
-'@ | Out-File -FilePath .gitignore -Encoding utf8
-# Guía local, no se sube
+**/dist/
+*.tsbuildinfo
+
+# Local, no se sube
 GUIA_UNICONNECT.txt
+AGENTS.md
+AGENTS (1).md
+**/AGENTS.md
