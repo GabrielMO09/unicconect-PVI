@@ -21,7 +21,7 @@ export class UniversitiesController {
   }
 
   private valid(university: string): string {
-    if (!/^[AB]$/i.test(university)) throw new BadRequestException('La universidad debe ser A o B');
+    if (!/^[ABC]$/i.test(university)) throw new BadRequestException('La universidad debe ser A, B o C');
     return university;
   }
 }

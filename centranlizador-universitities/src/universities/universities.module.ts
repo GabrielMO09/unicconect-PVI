@@ -5,6 +5,7 @@ import { UniversitiesController } from './universities.controller';
 import { UniversitiesService } from './universities.service';
 import { UniversityAAdapter } from './adapter/university-a-adapter';
 import { UniversityBAdapter } from './adapter/university-b-adapter';
+import { UniversityCAdapter } from './adapter/university-c-adapter';
 import { UNIVERSITY_PROVIDERS } from './interface/university-provider.interface';
 
 @Module({
@@ -19,10 +20,11 @@ import { UNIVERSITY_PROVIDERS } from './interface/university-provider.interface'
     UniversitiesService,
     UniversityAAdapter,
     UniversityBAdapter,
+    UniversityCAdapter,
     {
       provide: UNIVERSITY_PROVIDERS,
-      useFactory: (a: UniversityAAdapter, b: UniversityBAdapter) => [a, b],
-      inject: [UniversityAAdapter, UniversityBAdapter],
+      useFactory: (a: UniversityAAdapter, b: UniversityBAdapter, c: UniversityCAdapter) => [a, b, c],
+      inject: [UniversityAAdapter, UniversityBAdapter, UniversityCAdapter],
     },
   ],
 })
