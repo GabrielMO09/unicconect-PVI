@@ -5,6 +5,12 @@ using UniversityC.Api.Interfaces;
 using UniversityC.Api.Repositories;
 using UniversityC.Api.Services;
 
+// Como A y B: lee el .env local (si existe); las variables ya definidas (Docker) tienen prioridad.
+if (File.Exists(".env"))
+    foreach (var l in File.ReadAllLines(".env"))
+        if (l.Split('=', 2) is [var k, var v] && !l.StartsWith('#') && Environment.GetEnvironmentVariable(k.Trim()) is null)
+            Environment.SetEnvironmentVariable(k.Trim(), v.Trim());
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.PropertyNamingPolicy = null); // PascalCase
